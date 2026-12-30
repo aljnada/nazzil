@@ -6,6 +6,7 @@ import { Row, Segmented, Select, Switch } from "../../components/Controls";
 import { Icon, type IconName } from "../../design/icons";
 import { type DeepPartial, patchSettings } from "../../lib/actions";
 import { api } from "../../lib/api";
+import { UPSTREAM_LINKS } from "../../lib/edition";
 import { getLocale, LANGUAGES, t, tk } from "../../lib/i18n";
 import { IS_MAC } from "../../lib/platform";
 import { applyAppearance, useApp } from "../../lib/store";
@@ -639,12 +640,12 @@ function Windows({ draft, set }: { draft: Draft; set: (p: Patch) => void }) {
           onChange={(v) => set({ general: { closeToTray: v } })}
         />
         <Toggle title={t("Watch the clipboard for links")} value={draft.s.clipboard.monitor} onChange={(v) => set({ clipboard: { monitor: v } })} />
-        <Toggle
+        {UPSTREAM_LINKS && <Toggle
           title={t("Show announcements")}
           hint={t("Now and then, news from Prism's authors, like a new community or a survey. Prism downloads one small file from GitHub for them and sends nothing about you.")}
           value={draft.s.announcements?.enabled ?? true}
           onChange={(v) => set({ announcements: { enabled: v } })}
-        />
+        />}
       </Card>
     </>
   );
@@ -699,7 +700,7 @@ function describe(before: Draft, draft: Draft): Line[] {
   add("windows", t("Launch at startup"), a.general.launchAtStartup, b.general.launchAtStartup, onOff);
   add("windows", IS_MAC ? t("Close button keeps Prism in the menu bar") : t("Close button hides to the tray"), a.general.closeToTray, b.general.closeToTray, onOff);
   add("windows", t("Watch the clipboard for links"), a.clipboard.monitor, b.clipboard.monitor, onOff);
-  add("windows", t("Show announcements"), a.announcements?.enabled ?? true, b.announcements?.enabled ?? true, onOff);
+  if (UPSTREAM_LINKS) add("windows", t("Show announcements"), a.announcements?.enabled ?? true, b.announcements?.enabled ?? true, onOff);
   return lines;
 }
 

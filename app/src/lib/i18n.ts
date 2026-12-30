@@ -9,6 +9,7 @@
 // English plural forms. `i18n.test.ts` checks that every catalog covers every key the code uses.
 
 import { createElement, Fragment, type ReactNode } from "react";
+import { APP_NAME } from "./edition";
 import type { Calendar } from "./types";
 import en from "../locales/en.json";
 
@@ -118,7 +119,14 @@ export function getLocale(): string {
 
 type Vars = Record<string, string | number>;
 
+/** The catalogs say "Prism"; another product name (edition.ts) takes its place. */
+const named = (text: string): string => (APP_NAME === "Prism" ? text : text.replaceAll("Prism", APP_NAME));
+
 function lookup(key: string, vars?: Vars): string {
+  return named(find(key, vars));
+}
+
+function find(key: string, vars?: Vars): string {
   const entry = CATALOGS[current]?.[key] ?? CATALOGS.en[key] ?? key;
   if (typeof entry === "string") return entry;
   const n = Number(vars?.count ?? 0);

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { Icon } from "../design/icons";
 import { api, inTauri, onAppEvent, type UpdateInfo } from "../lib/api";
+import { UPDATES_ENABLED } from "../lib/edition";
 import { t, tk } from "../lib/i18n";
 import { openUrl, REPO_URL } from "../lib/links";
 import { useApp } from "../lib/store";
@@ -87,7 +88,7 @@ async function install() {
 
 /** "Prism x.y.z is ready — Restart & update" bar above the download list. */
 export function UpdateBanner() {
-  const enabled = useApp((s) => s.settings?.general.checkUpdates ?? true);
+  const enabled = useApp((s) => UPDATES_ENABLED && (s.settings?.general.checkUpdates ?? true));
   const { info, later, phase, progress } = useUpdate();
 
   useEffect(() => {

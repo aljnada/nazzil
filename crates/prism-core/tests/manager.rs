@@ -412,7 +412,7 @@ async fn browser_messages_follow_protocol() {
         .await;
     assert_eq!(hello["ok"], true);
     assert_eq!(hello["protocol"], 1);
-    assert_eq!(hello["language"], "");
+    assert_eq!(hello["language"], "ar");
     assert!(
         hello["settings"]["extensions"]
             .as_array()

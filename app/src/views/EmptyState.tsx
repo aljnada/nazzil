@@ -1,3 +1,4 @@
+import { PasteBox } from "../components/PasteBox";
 import { Icon, type IconName } from "../design/icons";
 import { actions } from "../lib/actions";
 import { t } from "../lib/i18n";
@@ -17,6 +18,8 @@ export function EmptyState() {
   let title = t("No downloads yet");
   let text = t("Paste a link, drop one here, or let the browser extension hand downloads to Prism.");
   let cta: { label: string; run: () => void } | null = { label: t("Add URL"), run: actions.openAddUrl };
+  // Nothing downloaded yet: the link goes right here, without another window.
+  const paste = !search && filter === "all" && view.kind === "all";
 
   if (search) {
     icon = "search";
@@ -66,7 +69,8 @@ export function EmptyState() {
       </span>
       <h2>{title}</h2>
       <p>{text}</p>
-      {cta && (
+      {paste && <PasteBox />}
+      {cta && !paste && (
         <button type="button" className="btn" onClick={cta.run}>
           {cta.label}
         </button>

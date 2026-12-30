@@ -4,6 +4,7 @@ import { BrandTile } from "../components/LogoMark";
 import { Modal } from "../components/Modal";
 import { Icon } from "../design/icons";
 import { patchSettings } from "../lib/actions";
+import { UPSTREAM_LINKS } from "../lib/edition";
 import { t, tr } from "../lib/i18n";
 import { openUrl, REPO_URL } from "../lib/links";
 import { useApp } from "../lib/store";
@@ -159,7 +160,7 @@ function Ready() {
         })}
       </p>
       <GuideOffer />
-      <StarCard />
+      {UPSTREAM_LINKS && <StarCard />}
     </div>
   );
 }

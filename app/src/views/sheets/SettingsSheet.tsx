@@ -14,6 +14,7 @@ import { formatAgo, formatDate, formatScheduleDateTime } from "../../lib/format"
 import { getLanguage, getLocale, LANGUAGES, t, tk } from "../../lib/i18n";
 import { needsRepair } from "../../lib/integration";
 import { neverOpens, normalizeType } from "../../lib/openTypes";
+import { APP_NAME, CREDIT, ORIGINAL_URL, UPDATES_ENABLED, UPSTREAM_LINKS } from "../../lib/edition";
 import { DISCORD_URL, openUrl, REPO_URL } from "../../lib/links";
 import { categoryIcon, displayName } from "../../lib/present";
 import { COMPLETE_SOUNDS, SOUND_FILE_EXTENSIONS } from "../../lib/sounds";
@@ -158,7 +159,7 @@ export function SettingsSheet({ section }: { section?: string }) {
           )}
         </label>
         <nav aria-label={t("Settings sections")}>
-          {!list.length && !fold(t("Join Discord")).includes(query) && <p className="snav__none">{t("No matches for “{search}”", { search: q.trim() })}</p>}
+          {!list.length && !(UPSTREAM_LINKS && fold(t("Join Discord")).includes(query)) && <p className="snav__none">{t("No matches for “{search}”", { search: q.trim() })}</p>}
           {list.map((x) => (
             <div key={x.id}>
               {x.group && !query && <div className="grp" />}
@@ -169,7 +170,7 @@ export function SettingsSheet({ section }: { section?: string }) {
             </div>
           ))}
         </nav>
-        {(!query || fold(t("Join Discord")).includes(query)) && (
+        {UPSTREAM_LINKS && (!query || fold(t("Join Discord")).includes(query)) && (
           <button type="button" className="side-item snav__discord" data-tip={t("Opens the invitation to the Prism server")} onClick={() => void attempt(openUrl(DISCORD_URL))}>
             <DiscordLogo />
             <span className="side-item__label">{t("Join Discord")}</span>
@@ -396,9 +397,9 @@ function SectionBody({ id, s }: { id: string; s: Settings }) {
               <Toggle title={t("Hide the Dock icon")} hint={t("While Prism waits in the menu bar. The icon is back while its window is open")} value={s.general.hideDockIcon} onChange={(v) => save({ general: { hideDockIcon: v } })} />
             )}
           </Group>
-          <Group title={t("Updates")}>
-            <Toggle title={t("Check for updates automatically")} hint={t("Prism asks before installing; it restarts by itself and your downloads continue")} value={s.general.checkUpdates} onChange={(v) => save({ general: { checkUpdates: v } })} />
-            <Toggle
+          {(UPDATES_ENABLED || UPSTREAM_LINKS) && <Group title={t("Updates")}>
+            {UPDATES_ENABLED && <Toggle title={t("Check for updates automatically")} hint={t("Prism asks before installing; it restarts by itself and your downloads continue")} value={s.general.checkUpdates} onChange={(v) => save({ general: { checkUpdates: v } })} />}
+            {UPSTREAM_LINKS && <Toggle
               title={t("Show announcements")}
               hint={t("Now and then, news from Prism's authors, like a new community or a survey. Prism downloads one small file from GitHub for them and sends nothing about you.")}
               value={s.announcements?.enabled ?? true}
@@ -406,8 +407,8 @@ function SectionBody({ id, s }: { id: string; s: Settings }) {
                 await patchSettings({ announcements: { enabled: v } });
                 if (v) void api.announcementsCheck().catch(() => undefined);
               }}
-            />
-          </Group>
+            />}
+          </Group>}
           <Group title={t("Windows")}>
             <Toggle title={t("Show the Download File dialog")} hint={t("Off = new downloads start immediately with default settings")} value={s.general.showCaptureDialog} onChange={(v) => save({ general: { showCaptureDialog: v } })} />
             {s.general.showCaptureDialog && (
@@ -1753,19 +1754,26 @@ function About() {
   return (
     <div className="about">
       <BrandTile size={72} />
-      <h2>Prism</h2>
+      <h2>{APP_NAME}</h2>
       <p className="text-secondary">{t("Version {version}", { version })}</p>
       <div className="inline" style={{ justifyContent: "center" }}>
-        <button type="button" className="btn" onClick={() => void checkForUpdates(true)}>
-          <Icon name="refresh-url" size={15} /> {t("Check for updates")}
-        </button>
+        {UPDATES_ENABLED && (
+          <button type="button" className="btn" onClick={() => void checkForUpdates(true)}>
+            <Icon name="refresh-url" size={15} /> {t("Check for updates")}
+          </button>
+        )}
         <button type="button" className="btn btn--ghost" onClick={() => useUi.getState().openSheet({ kind: "whatsnew" })}>
           <Icon name="star" size={15} /> {t("What's new")}
         </button>
       </div>
       <p className="lead">{t("One beam, many rays. A fast multi-connection download manager with browser integration, video downloading, queues, a scheduler and a site grabber.")}</p>
-      <button type="button" className="linkbtn about__star" onClick={() => void openUrl(REPO_URL)}>
-        {t("Prism is open source. Star it on GitHub")}
+      {UPSTREAM_LINKS && (
+        <button type="button" className="linkbtn about__star" onClick={() => void openUrl(REPO_URL)}>
+          {t("Prism is open source. Star it on GitHub")}
+        </button>
+      )}
+      <button type="button" className="linkbtn about__star" onClick={() => void openUrl(ORIGINAL_URL)}>
+        {getLanguage() === "ar" ? CREDIT.ar : CREDIT.en}
       </button>
       <p className="t-small text-tertiary">{t("Inter and JetBrains Mono are used under the SIL Open Font License. yt-dlp, ffmpeg and librqbit are separate projects under their own licenses.")}</p>
     </div>

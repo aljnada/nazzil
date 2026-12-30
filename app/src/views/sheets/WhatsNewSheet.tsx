@@ -3,6 +3,7 @@ import { BrandTile } from "../../components/LogoMark";
 import { Icon, type IconName } from "../../design/icons";
 import { patchSettings } from "../../lib/actions";
 import { api } from "../../lib/api";
+import { UPSTREAM_LINKS } from "../../lib/edition";
 import { getLanguage, t, tk } from "../../lib/i18n";
 import { openUrl, REPO_URL } from "../../lib/links";
 import { openSend, openTools } from "../../lib/tools";
@@ -250,7 +251,7 @@ export function WhatsNewSheet() {
           {t("Release notes")}
         </button>
       </p>
-      <p className="whatsnew__star t-small text-secondary">
+      {UPSTREAM_LINKS && <p className="whatsnew__star t-small text-secondary">
         <Icon name="star" size={14} className="text-accent" />
         <span>
           {t("Enjoying Prism? A star on GitHub helps more people find it.")}{" "}
@@ -258,7 +259,7 @@ export function WhatsNewSheet() {
             {t("Star on GitHub")}
           </button>
         </span>
-      </p>
+      </p>}
     </div>
   );
 }

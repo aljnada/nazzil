@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { MenuHost } from "./components/MenuHost";
 import { ToastHost } from "./components/ToastHost";
 import { TooltipHost } from "./components/TooltipHost";
+import { DEFAULT_LANGUAGE } from "./lib/edition";
 import { loadLanguage, setCalendar, setLanguage, t } from "./lib/i18n";
 import { applyPreviewParams } from "./lib/previewParams";
 import { type Route, parseRoute } from "./lib/route";
@@ -129,7 +130,7 @@ export function App() {
       current = false;
     };
   }, [ready, chosen]);
-  const lang = setLanguage(shown?.language);
+  const lang = setLanguage(shown ? shown.language : DEFAULT_LANGUAGE);
   const cal = setCalendar(useApp((s) => s.settings?.general.calendar));
   useZoomKeys();
   useCloseShortcut();

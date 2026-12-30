@@ -53,7 +53,8 @@ pub struct AnnouncementSettings {
 impl Default for AnnouncementSettings {
     fn default() -> Self {
         Self {
-            enabled: true,
+            // They come from the original project, not from this edition.
+            enabled: false,
             seen: Vec::new(),
         }
     }
@@ -208,11 +209,13 @@ impl Default for General {
             notifications: true,
             confirm_delete: true,
             use_trash: true,
-            check_updates: true,
+            // This edition has no release feed of its own yet (see updates.rs).
+            check_updates: false,
             remove_deleted_files: false,
             remove_finished_after_days: 0,
             remove_finished_at_once: false,
-            language: String::new(),
+            // The Arabic edition starts in Arabic; "" would follow the system.
+            language: "ar".into(),
             calendar: Calendar::default(),
             hide_dock_icon: false,
         }
@@ -331,8 +334,22 @@ impl Default for Appearance {
             compact_view: false,
             show_categories: true,
             start_view: "all".into(),
-            hidden_tools: Vec::new(),
-            hidden_sidebar: Vec::new(),
+            // The setup guide's "Simple" layout. Settings › Appearance brings the rest back.
+            hidden_tools: [
+                "start-all",
+                "stop-all",
+                "remove-completed",
+                "queue",
+                "scheduler",
+                "grabber",
+                "batch",
+                "model",
+                "limiter",
+            ]
+            .into_iter()
+            .map(String::from)
+            .collect(),
+            hidden_sidebar: vec!["queues".into(), "grabber".into()],
             ui_scale: 100,
             ui_font: String::new(),
         }
