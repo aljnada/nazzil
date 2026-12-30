@@ -28,11 +28,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # A new run replaces the release, so the tag always names the commit that was built.
-          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
-            --title "نزّل · Nazzil 1.0.0" --notes-file .github/release-notes.md
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq "[.[] | select(.tag_name == \"$TAG\" and .draft)][0].id")
-          test -n "$id" && test "$id" != "null"
+          for old in $(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$TAG\") | .id"); do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$old"
+          done
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ":refs/tags/$TAG" 2>/dev/null || true
+          id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" \
+            -f name="نزّل · Nazzil 1.0.0" -F body=@.github/release-notes.md -F draft=true --jq '.id')
+          echo "release id: $id"
+          case "$id" in ''|null) echo "no release id"; exit 1;; esac
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
   build:
@@ -43,7 +46,7 @@ jobs:
       matrix:
         include:
           - name: macos-arm64
-            os: macos-15
+            os: macos-latest
             target: aarch64-apple-darwin
             bundles: dmg
           - name: windows-x64
