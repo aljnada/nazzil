@@ -331,7 +331,7 @@
   "Pause": "إيقاف مؤقت",
   "Downloads": "التنزيلات",
   "No downloads yet": "لا توجد تنزيلات بعد",
-  "Paste a link, drop one here, or let the browser extension hand downloads to Prism.": "الصق رابطًا أو أفلته هنا، أو نزّل من متصفحك عبر إضافة البرنامج.",
+  "Paste a link, drop one here, or let the browser extension hand downloads to Prism.": "الصق الرابط هنا واضغط تنزيل، أو اسحب الرابط إلى النافذة.",
   "Add URL": "إضافة رابط",
   "No matches for “{search}”": "لا نتائج لـ «{search}»",
   "Search looks at file names, addresses and descriptions.": "يشمل البحث أسماء الملفات والروابط والأوصاف.",
