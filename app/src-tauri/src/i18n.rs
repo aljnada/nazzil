@@ -20,10 +20,20 @@ pub fn set_language(code: &str) -> bool {
 pub fn tr(key: &str, vars: &[(&str, &str)]) -> String {
     let lang = LANGUAGE.read().unwrap_or_else(|e| e.into_inner()).clone();
     let mut text = lookup(&lang, key).unwrap_or(key).to_string();
+    // This edition's name takes the place of the original's in every shell text.
+    text = text.replace("Prism", app_name(&lang));
     for (name, value) in vars {
         text = text.replace(&format!("{{{name}}}"), value);
     }
     text
+}
+
+/// The product's name: Arabic letters in right-to-left languages, Latin letters elsewhere.
+pub fn app_name(lang: &str) -> &'static str {
+    match lang {
+        "ar" | "fa" => "\u{0646}\u{0632}\u{0651}\u{0644}",
+        _ => "Nazzil",
+    }
 }
 
 fn lookup(lang: &str, key: &str) -> Option<&'static str> {

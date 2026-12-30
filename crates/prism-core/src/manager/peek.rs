@@ -22,7 +22,7 @@ const OUT_BUF: usize = 256 << 10;
 /// How often a file's download reports progress.
 const PROGRESS_EVERY: Duration = Duration::from_millis(250);
 /// The in-progress file next to the final one, as for downloads.
-const PART: &str = ".prismpart";
+const PART: &str = ".nazzilpart";
 
 /// A file in the archive, for the window.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]

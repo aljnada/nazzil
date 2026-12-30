@@ -2100,15 +2100,15 @@ fn remove_partial_files(item: &DownloadItem, others: &FilesOfOthers) {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        if name.ends_with(".prismpart.d") && part.is_dir() {
+        if name.ends_with(".nazzilpart.d") && part.is_dir() {
             let _ = std::fs::remove_dir_all(&part);
-        } else if name.ends_with(".prismpart") {
+        } else if name.ends_with(".nazzilpart") {
             prism_engine::remove_part_file(&part);
         }
     }
     if file_name_stays_inside(item) {
         let mut part = item.path().into_os_string();
-        part.push(".prismpart");
+        part.push(".nazzilpart");
         let part = PathBuf::from(part);
         if !others.has(&part) {
             prism_engine::remove_part_file(&part);
@@ -2291,7 +2291,7 @@ mod tests {
         remove_item_files(&item("file.zip"), &FilesOfOthers::default());
         assert!(!own.exists());
         // So does its partial file.
-        let part = save_dir.join("next.zip.prismpart");
+        let part = save_dir.join("next.zip.nazzilpart");
         std::fs::write(&part, "x").unwrap();
         remove_item_files(&item("next.zip"), &FilesOfOthers::default());
         assert!(!part.exists());

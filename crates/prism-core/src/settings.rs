@@ -195,7 +195,7 @@ pub enum Calendar {
 impl Default for General {
     fn default() -> Self {
         Self {
-            launch_at_startup: true,
+            launch_at_startup: false,
             start_minimized: false,
             close_to_tray: true,
             hide_tray_icon: false,

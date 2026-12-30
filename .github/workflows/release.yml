@@ -1,36 +1,55 @@
-name: Release builds
+name: Release
+
+# Builds the Mac (Apple Silicon) disk image and the Windows installer, and attaches them to the
+# GitHub release named below. Started by hand: Actions, Release, Run workflow.
+# The files are not code-signed.
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+env:
+  TAG: v1.0.0
 
 jobs:
+  draft:
+    name: Draft release
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.make.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: make
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A new run replaces the release, so the tag always names the commit that was built.
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "نزّل · Nazzil 1.0.0" --notes-file .github/release-notes.md
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq "[.[] | select(.tag_name == \"$TAG\" and .draft)][0].id")
+          test -n "$id" && test "$id" != "null"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build ${{ matrix.name }}
+    needs: draft
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: windows-x64
-            os: windows-latest
-            target: x86_64-pc-windows-msvc
-            bundles: nsis,msi
-          - name: linux-x64
-            os: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            bundles: deb,rpm,appimage
           - name: macos-arm64
             os: macos-15
             target: aarch64-apple-darwin
-            bundles: app,dmg
-          - name: macos-x64
-            os: macos-15            # cross-compiles x86_64 on Apple Silicon (Intel runners are being retired)
-            target: x86_64-apple-darwin
-            bundles: app,dmg
+            bundles: dmg
+          - name: windows-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,119 +59,34 @@ jobs:
         with:
           toolchain: stable
           targets: ${{ matrix.target }}
-      - name: Linux system packages
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libxdo-dev rpm
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+        with:
+          key: ${{ matrix.target }}
+          cache-on-failure: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          # No cache in a release build: a cache written by an earlier run would feed the signed bundles.
           package-manager-cache: false
       - name: Install dependencies
-        run: |
-          npm ci --prefix app
-          npm ci --prefix extension
-      - name: Build extension
-        run: npm run build --prefix extension
+        run: npm ci --prefix app
       - name: Build sidecar
         run: node scripts/build-sidecar.mjs --target ${{ matrix.target }}
-      - name: Build app
-        working-directory: app
+      - name: Build app and upload to the release
+        uses: tauri-apps/tauri-action@fce9c6108b31ea247710505d3aaaa893ee6768d4 # v0
         env:
-          # macOS signing / notarization (optional; see docs/BUILD_MACOS.md)
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        shell: bash
-        run: |
-          # Unset secrets that are not configured: an empty APPLE_CERTIFICATE would make the
-          # bundler try (and fail) to import a signing certificate. Without them the macOS app
-          # gets an ad-hoc signature (bundle.macOS.signingIdentity = "-").
-          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
-            [ -n "${!v}" ] || unset "$v"
-          done
-          # No in-app update bundles: this edition has no updater (see updates.rs), and making them
-          # fails without a signing key.
-          npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
-      - name: DMG with the browser extension next to the app (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          set -euo pipefail
-          B=target/${{ matrix.target }}/release/bundle
-          DMG=$(ls "$B"/dmg/*.dmg)
-          STAGE=$(mktemp -d)/Prism
-          mkdir -p "$STAGE/Browser Extension"
-          cp -R "$B/macos/Prism.app" "$STAGE/"
-          ln -s /Applications "$STAGE/Applications"
-          cp -R extension/build/chromium "$STAGE/Browser Extension/Chrome, Edge, Brave"
-          cp -R extension/build/firefox "$STAGE/Browser Extension/Firefox"
-          cp packaging/macos/README-extension.txt "$STAGE/Browser Extension/How to install.txt"
-          rm -f "$DMG"
-          hdiutil create -volname "Prism" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
-          hdiutil imageinfo "$DMG" | head -5
-      - name: Portable zip (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: ./scripts/make-portable.ps1 -Target ${{ matrix.target }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          GITHUB_TOKEN: ${{ github.token }}
         with:
-          name: prism-${{ matrix.name }}
-          path: |
-            target/${{ matrix.target }}/release/bundle/**/*.exe
-            target/${{ matrix.target }}/release/bundle/**/*.msi
-            target/${{ matrix.target }}/release/bundle/**/*.deb
-            target/${{ matrix.target }}/release/bundle/**/*.rpm
-            target/${{ matrix.target }}/release/bundle/**/*.AppImage
-            target/${{ matrix.target }}/release/bundle/**/*.dmg
-            packaging/out/*.zip
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: runner.os == 'Linux'
-        with:
-          name: prism-extension
-          path: extension/build/*.zip
+          projectPath: app
+          releaseId: ${{ needs.draft.outputs.id }}
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
 
   publish:
-    name: Publish GitHub release
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    name: Publish release
+    needs: [draft, build]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      # Build provenance: a Sigstore certificate for the signature, then storing the attestation.
-      id-token: write
-      attestations: write
-      artifact-metadata: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: artifacts
-      - name: Collect installers and checksums
+      - env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p out
-          find artifacts -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.deb' \
-            -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.zip' \) -exec cp {} out/ \;
-          # The release page: only this version's notes, not every earlier one above the files.
-          python3 scripts/release-body.py docs/RELEASE_NOTES.md "${GITHUB_REF_NAME}" > release-body.md
-          cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
-      # Unsigned binaries can still be traced to this workflow and commit:
-      # gh attestation verify <file> -R <this repository>
-      # Done before the release exists, so no file is ever published without it.
-      - name: Attest build provenance
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-path: out/*
-      - name: Create release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
-        with:
-          files: out/*
-          body_path: release-body.md
-          fail_on_unmatched_files: true
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/${{ needs.draft.outputs.id }}" \
+            -F draft=false -f make_latest=true --jq '.html_url'

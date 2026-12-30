@@ -76,7 +76,7 @@ fn finished(app: &AppHandle, t: &TransferInfo) {
     let _ = app
         .notification()
         .builder()
-        .title("Prism Send")
+        .title("Nazzil Send")
         .body(summary(t))
         .show();
 }

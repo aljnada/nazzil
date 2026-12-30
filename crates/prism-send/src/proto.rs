@@ -14,7 +14,7 @@ pub const MULTICAST_GROUP: Ipv4Addr = Ipv4Addr::new(224, 0, 0, 167);
 /// Protocol version announced (major.minor).
 pub const PROTOCOL_VERSION: &str = "2.1";
 /// Shown under the name on other devices.
-pub const DEVICE_MODEL: &str = "Prism";
+pub const DEVICE_MODEL: &str = "Nazzil";
 /// Version of Prism's own additions.
 pub const PRISM_EXTENSION: u32 = 1;
 

@@ -951,7 +951,7 @@ async fn removing_an_unfinished_download_removes_its_partial_file() {
     wait_downloaded(&core, &id, 512 * 1024).await;
     core.pause_items(std::slice::from_ref(&id));
     wait_paused(&core, &id).await;
-    let part = tmp.path().join("dl").join("gone.bin.prismpart");
+    let part = tmp.path().join("dl").join("gone.bin.nazzilpart");
     assert!(part.exists(), "partial file expected at {}", part.display());
     // Trash, then empty the trash ("delete files" not ticked).
     core.delete_items(std::slice::from_ref(&id), false, false)
@@ -2269,7 +2269,7 @@ async fn deleting_a_failed_row_leaves_its_twins_files_alone() {
     }
     let twin = add(server.url(&format!("/file/same.iso?size={size}&seed=41&throttle=1M")));
     wait_downloaded(&core, &twin, 1 << 20).await;
-    let part = tmp.path().join("dl").join("same.iso.prismpart");
+    let part = tmp.path().join("dl").join("same.iso.nazzilpart");
     assert!(part.exists());
     // With its files, and without them (which still cleans up what's unfinished).
     core.delete_items(&failed[..1], true, true).await.unwrap();

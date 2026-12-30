@@ -63,7 +63,7 @@ fn spec(kind: &str) -> Spec {
         // Prism Send: this device, the devices nearby, what to send, transfers.
         "send" => Spec {
             min_size: Some((760.0, 540.0)),
-            ..s(920.0, 660.0, false, true, "Prism Send")
+            ..s(920.0, 660.0, false, true, "Nazzil Send")
         },
         "addurl" => s(600.0, 300.0, true, false, "Add URL"),
         // With few rows it keeps this height (`useFitHeight` in MiniWindow.tsx only adds to it).
@@ -74,10 +74,10 @@ fn spec(kind: &str) -> Spec {
             if cfg!(windows) { 184.0 } else { 220.0 },
             true,
             false,
-            "Prism Mini",
+            "Nazzil Mini",
         ),
-        "dropzone" => s(112.0, 112.0, true, false, "Prism Drop Zone"),
-        _ => s(720.0, 560.0, false, true, "Prism"),
+        "dropzone" => s(112.0, 112.0, true, false, "Nazzil Drop Zone"),
+        _ => s(720.0, 560.0, false, true, "Nazzil"),
     }
 }
 

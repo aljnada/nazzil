@@ -10,9 +10,9 @@ pub const DATA_DIR_ENV: &str = "PRISM_DATA_DIR";
 
 /// Per-user application data directory.
 ///
-/// * Windows: `%APPDATA%\Prism`
-/// * Linux:   `$XDG_DATA_HOME/prism` (default `~/.local/share/prism`)
-/// * macOS:   `~/Library/Application Support/Prism`
+/// * Windows: `%APPDATA%\Nazzil`
+/// * Linux:   `$XDG_DATA_HOME/nazzil` (default `~/.local/share/nazzil`)
+/// * macOS:   `~/Library/Application Support/Nazzil`
 ///
 /// A `portable.txt` file next to the executable switches to `<exe dir>/data`.
 pub fn data_dir() -> PathBuf {
@@ -24,9 +24,9 @@ pub fn data_dir() -> PathBuf {
     }
     let base = dirs::data_dir().unwrap_or_else(|| PathBuf::from("."));
     if cfg!(target_os = "linux") {
-        base.join("prism")
+        base.join("nazzil")
     } else {
-        base.join("Prism")
+        base.join("Nazzil")
     }
 }
 

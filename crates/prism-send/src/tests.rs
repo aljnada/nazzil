@@ -126,7 +126,7 @@ fn leftovers(dir: &Path) -> Vec<PathBuf> {
         let p = e.path();
         if p.is_dir() {
             out.extend(leftovers(&p));
-        } else if p.extension().is_some_and(|x| x == "prismpart") {
+        } else if p.extension().is_some_and(|x| x == "nazzilpart") {
             out.push(p);
         }
     }
@@ -469,7 +469,7 @@ async fn other_apps_and_hostile_names() {
         .await
         .unwrap();
     assert_eq!(info["alias"], "Blue Beam");
-    assert_eq!(info["deviceModel"], "Prism");
+    assert_eq!(info["deviceModel"], "Nazzil");
     assert_eq!(info["fingerprint"], b.fingerprint());
 
     let body = serde_json::json!({

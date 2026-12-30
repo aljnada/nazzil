@@ -12,6 +12,7 @@ import { BottomPane } from "./BottomPane";
 import { useWhatsNew } from "./sheets/WhatsNewSheet";
 import { useAnnouncements } from "./sheets/AnnouncementSheet";
 import { ConnectBanner } from "./BrowserConnect";
+import { BROWSER_LINK, WHATS_NEW } from "../lib/edition";
 import { Dialogs } from "./dialogs/Dialogs";
 import { DownloadTable } from "./DownloadTable";
 import { Onboarding } from "./Onboarding";
@@ -72,7 +73,7 @@ export function MainWindow() {
   useGlobalShortcuts();
   useCoreNotifications();
   useMissingFiles();
-  useWhatsNew();
+  useWhatsNew(WHATS_NEW);
   useAnnouncements();
 
   // ---- drag & drop of links / .torrent files anywhere on the window -------------------
@@ -101,7 +102,7 @@ export function MainWindow() {
         <TitleRow />
         <div className="banner-stack">
           <UpdateBanner />
-          {!compact && <ConnectBanner onOpen={() => useUi.getState().openSheet({ kind: "settings", section: "browser" })} />}
+          {BROWSER_LINK && !compact && <ConnectBanner onOpen={() => useUi.getState().openSheet({ kind: "settings", section: "browser" })} />}
         </div>
         <DownloadTable />
         {!compact && <BottomPane />}

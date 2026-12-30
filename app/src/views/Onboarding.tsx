@@ -4,7 +4,7 @@ import { BrandTile } from "../components/LogoMark";
 import { Modal } from "../components/Modal";
 import { Icon } from "../design/icons";
 import { patchSettings } from "../lib/actions";
-import { UPSTREAM_LINKS } from "../lib/edition";
+import { BROWSER_LINK, UPSTREAM_LINKS } from "../lib/edition";
 import { t, tr } from "../lib/i18n";
 import { openUrl, REPO_URL } from "../lib/links";
 import { useApp } from "../lib/store";
@@ -13,7 +13,8 @@ import { pickFolder } from "../lib/win";
 import { BrowserConnect, useExtensionStatus } from "./BrowserConnect";
 import { keyLabel } from "../lib/platform";
 
-const STEPS = ["Welcome", "Browser", "Preferences", "Done"];
+const STEPS = BROWSER_LINK ? ["Welcome", "Browser", "Preferences", "Done"] : ["Welcome", "Preferences", "Done"];
+const LAST = STEPS.length - 1;
 
 /** First-run guide (settings.onboardingDone === false). */
 export function Onboarding() {
@@ -30,26 +31,26 @@ export function Onboarding() {
       <div className="onboard__body">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={step} className="onboard__page" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
-            {step === 0 && <Welcome />}
-            {step === 1 && <Browser />}
-            {step === 2 && <Preferences />}
-            {step === 3 && <Ready />}
+            {STEPS[step] === "Welcome" && <Welcome />}
+            {STEPS[step] === "Browser" && <Browser />}
+            {STEPS[step] === "Preferences" && <Preferences />}
+            {STEPS[step] === "Done" && <Ready />}
           </motion.div>
         </AnimatePresence>
       </div>
       <footer className="dialog__footer">
-        {step > 0 && step < 3 && (
+        {step > 0 && step < LAST && (
           <button type="button" className="btn btn--ghost" onClick={() => setStep(step - 1)}>
             {t("Back")}
           </button>
         )}
         <span className="spacer" />
-        {step < 3 && (
+        {step < LAST && (
           <button type="button" className="btn btn--ghost" onClick={finish}>
             {t("Skip")}
           </button>
         )}
-        {step < 3 ? (
+        {step < LAST ? (
           <button type="button" className="btn btn--primary" onClick={() => setStep(step + 1)} data-autofocus>
             {step === 0 ? t("Get started") : t("Continue")}
           </button>

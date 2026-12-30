@@ -341,13 +341,13 @@ function ChangeList({ changes }: { changes: Change[] }) {
  * it starts hidden in the tray). A fresh install shows the onboarding instead and only records
  * the version.
  */
-export function useWhatsNew() {
+export function useWhatsNew(enabled = true) {
   const version = useApp((s) => s.version);
   const seen = useApp((s) => s.settings?.lastSeenVersion);
   const onboarded = useApp((s) => s.settings?.onboardingDone);
   useEffect(() => {
     if (!version || seen === undefined || onboarded === undefined || seen === version) return;
-    if (!onboarded || (seen && (!versionNewer(version, seen) || !bringsNews(seen)))) {
+    if (!enabled || !onboarded || (seen && (!versionNewer(version, seen) || !bringsNews(seen)))) {
       void patchSettings({ lastSeenVersion: version });
       return;
     }
@@ -363,5 +363,5 @@ export function useWhatsNew() {
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [version, seen, onboarded]);
+  }, [version, seen, onboarded, enabled]);
 }

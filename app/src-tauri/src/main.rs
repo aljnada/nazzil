@@ -129,7 +129,7 @@ fn main() {
         .setup(move |app| {
             let handle = app.handle().clone();
             let core = tauri::async_runtime::block_on(Core::start(CoreOptions::default()))
-                .map_err(|e| format!("Prism failed to start: {e:#}"))?;
+                .map_err(|e| format!("Nazzil failed to start: {e:#}"))?;
             app.manage(core.clone());
             send::init(&handle);
             announcements::init(&handle);
@@ -195,14 +195,18 @@ fn main() {
                 }
             }
             // Self-heal browser integration on every start (cheap, idempotent).
-            std::thread::spawn(|| {
-                if let Err(e) = integration::register() {
-                    tracing::warn!("native messaging registration failed: {e}");
-                }
-            });
-            // macOS and AppImage: bring the extension copy the browser loads up to this version.
-            let h = handle.clone();
-            std::thread::spawn(move || integration::refresh_extension_copies(&h));
+            // Off in this edition (BROWSER_LINK): it ships no browser extension, and the name
+            // registered here is the original project's, whose own app must keep it.
+            if BROWSER_LINK {
+                std::thread::spawn(|| {
+                    if let Err(e) = integration::register() {
+                        tracing::warn!("native messaging registration failed: {e}");
+                    }
+                });
+                // macOS and AppImage: bring the extension copy the browser loads up to this version.
+                let h = handle.clone();
+                std::thread::spawn(move || integration::refresh_extension_copies(&h));
+            }
             handle_args(&handle, &std::env::args().collect::<Vec<_>>());
             core.arm_wake_timers();
             // Fetch yt-dlp/deno (and ffmpeg if there is no system copy) in the background so the
@@ -465,6 +469,9 @@ fn main_window_title_bar<R: tauri::Runtime>(mut context: tauri::Context<R>) -> t
     context
 }
 
+/// Whether the app registers itself with browsers for the original project's extension.
+const BROWSER_LINK: bool = false;
+
 /// macOS app menu: the standard menu plus "Show Prism" (⌘0), so the main window can always be
 /// reached even when the menu-bar icon is hidden.
 #[cfg(target_os = "macos")]
@@ -474,7 +481,7 @@ fn mac_menu(app: &AppHandle) -> tauri::Result<()> {
     if let Some(first) = menu.items()?.into_iter().next()
         && let Some(sub) = first.as_submenu()
     {
-        let show = MenuItem::with_id(app, "show-main", "Show Prism", true, Some("CmdOrCtrl+0"))?;
+        let show = MenuItem::with_id(app, "show-main", "Show Nazzil", true, Some("CmdOrCtrl+0"))?;
         sub.insert(&show, 1)?;
         sub.insert(&PredefinedMenuItem::separator(app)?, 2)?;
     }

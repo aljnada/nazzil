@@ -1,3 +1,5 @@
+> Note: this document comes from the original project, Prism Download Manager. Names and paths in it are the original ones; in this edition the app is called Nazzil.
+
 # Building Prism (Windows & Linux)
 
 macOS has its own guide: [`docs/BUILD_MACOS.md`](docs/BUILD_MACOS.md).

@@ -1,3 +1,5 @@
+> Note: this document comes from the original project, Prism Download Manager. Names and paths in it are the original ones; in this edition the app is called Nazzil.
+
 # Prism — Architecture
 
 Prism is an open-source, clean-room download manager in the spirit of Internet Download Manager (IDM):

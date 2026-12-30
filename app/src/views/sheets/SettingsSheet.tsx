@@ -14,7 +14,7 @@ import { formatAgo, formatDate, formatScheduleDateTime } from "../../lib/format"
 import { getLanguage, getLocale, LANGUAGES, t, tk } from "../../lib/i18n";
 import { needsRepair } from "../../lib/integration";
 import { neverOpens, normalizeType } from "../../lib/openTypes";
-import { APP_NAME, CREDIT, ORIGINAL_URL, UPDATES_ENABLED, UPSTREAM_LINKS } from "../../lib/edition";
+import { appName, BROWSER_LINK, CREDIT, ORIGINAL_URL, UPDATES_ENABLED, UPSTREAM_LINKS, WHATS_NEW } from "../../lib/edition";
 import { DISCORD_URL, openUrl, REPO_URL } from "../../lib/links";
 import { categoryIcon, displayName } from "../../lib/present";
 import { COMPLETE_SOUNDS, SOUND_FILE_EXTENSIONS } from "../../lib/sounds";
@@ -52,7 +52,7 @@ export const SECTIONS: Section[] = (
     { id: "statistics", label: tk("Statistics"), icon: "stats" },
     { id: "about", label: tk("About Prism"), icon: "info" },
   ] as Section[]
-).filter((x) => !(x.id === "browser" && demoHost())); // the website's live demo has no browser to connect
+).filter((x) => !(x.id === "browser" && (demoHost() || !BROWSER_LINK))); // the website's live demo has no browser to connect
 
 const save = (patch: DeepPartial<Settings>) => void patchSettings(patch);
 const DEFAULT_HUB = "https://huggingface.co";
@@ -1754,7 +1754,7 @@ function About() {
   return (
     <div className="about">
       <BrandTile size={72} />
-      <h2>{APP_NAME}</h2>
+      <h2>{appName(getLanguage())}</h2>
       <p className="text-secondary">{t("Version {version}", { version })}</p>
       <div className="inline" style={{ justifyContent: "center" }}>
         {UPDATES_ENABLED && (
@@ -1762,9 +1762,11 @@ function About() {
             <Icon name="refresh-url" size={15} /> {t("Check for updates")}
           </button>
         )}
-        <button type="button" className="btn btn--ghost" onClick={() => useUi.getState().openSheet({ kind: "whatsnew" })}>
-          <Icon name="star" size={15} /> {t("What's new")}
-        </button>
+        {WHATS_NEW && (
+          <button type="button" className="btn btn--ghost" onClick={() => useUi.getState().openSheet({ kind: "whatsnew" })}>
+            <Icon name="star" size={15} /> {t("What's new")}
+          </button>
+        )}
       </div>
       <p className="lead">{t("One beam, many rays. A fast multi-connection download manager with browser integration, video downloading, queues, a scheduler and a site grabber.")}</p>
       {UPSTREAM_LINKS && (

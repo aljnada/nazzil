@@ -7,7 +7,8 @@ import { Icon, type IconName } from "../design/icons";
 import { actions, patchSettings } from "../lib/actions";
 import { api, type IntegrationStatus } from "../lib/api";
 import { formatBytes, formatSpeed } from "../lib/format";
-import { t, tr } from "../lib/i18n";
+import { appName, BROWSER_LINK } from "../lib/edition";
+import { getLanguage, t, tr } from "../lib/i18n";
 import { categoryIcon, displayName } from "../lib/present";
 import { Ring } from "../lib/ring";
 import { type AppState, counts, useApp, type View } from "../lib/store";
@@ -167,7 +168,7 @@ export function Sidebar() {
       <div className="brand" data-tauri-drag-region>
         <BrandTile size={28} />
         <span className="brand__name" data-tauri-drag-region>
-          Prism
+          {appName(getLanguage())}
         </span>
         <button
           type="button"
@@ -353,7 +354,8 @@ function SideFooter() {
   const resolved = document.documentElement.dataset.theme;
   return (
     <div className="side-foot">
-      <button
+      {!BROWSER_LINK && <span className="spacer" />}
+      {BROWSER_LINK && <button
         type="button"
         className="side-foot__status"
         onClick={() => useUi.getState().openSheet({ kind: "settings", section: "browser" })}
@@ -366,7 +368,7 @@ function SideFooter() {
             status: <span className={ok ? "text-success" : closed ? "text-tertiary" : "text-warning"}>{status ? (ok ? t("connected") : closed ? t("closed") : t("not connected")) : "…"}</span>,
           })}
         </span>
-      </button>
+      </button>}
       <button
         type="button"
         className="tb-btn"

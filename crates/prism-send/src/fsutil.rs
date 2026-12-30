@@ -84,7 +84,7 @@ pub fn safe_relative(name: &str) -> Option<PathBuf> {
     Some(out)
 }
 
-/// `dir/name`, or `dir/name (1).ext`, `(2)`… if taken (also by an unfinished `.prismpart`).
+/// `dir/name`, or `dir/name (1).ext`, `(2)`… if taken (also by an unfinished `.nazzilpart`).
 pub fn unique_path(dir: &Path, name: &str) -> PathBuf {
     let candidate = dir.join(name);
     if !taken(&candidate) {
@@ -114,7 +114,7 @@ fn taken(p: &Path) -> bool {
 /// The file a transfer writes into before it's complete.
 pub fn part_path(final_path: &Path) -> PathBuf {
     let mut s = final_path.as_os_str().to_owned();
-    s.push(".prismpart");
+    s.push(".nazzilpart");
     PathBuf::from(s)
 }
 

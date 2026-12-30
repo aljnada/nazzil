@@ -457,7 +457,7 @@ mod tests {
     #[tokio::test]
     async fn cancel_wins_over_an_already_captured_pause() {
         let dir = tempfile::tempdir().unwrap();
-        let part = dir.path().join("test.bin.prismpart");
+        let part = dir.path().join("test.bin.nazzilpart");
         let paths = Paths {
             part: part.clone(),
             final_path: dir.path().join("test.bin"),
@@ -478,7 +478,7 @@ mod tests {
     async fn a_cancel_before_the_rename_keeps_the_existing_destination() {
         for delete_file in [false, true] {
             let dir = tempfile::tempdir().unwrap();
-            let part = dir.path().join("file.bin.prismpart");
+            let part = dir.path().join("file.bin.nazzilpart");
             let target = dir.path().join("file.bin");
             std::fs::write(&target, b"previous file").unwrap();
             let (job, writer) = job_and_writer(&part);
@@ -508,7 +508,7 @@ mod tests {
     async fn a_download_deleted_at_its_very_end_leaves_no_file() {
         for late in [false, true] {
             let dir = tempfile::tempdir().unwrap();
-            let (job, _writer) = job_and_writer(&dir.path().join("file.bin.prismpart"));
+            let (job, _writer) = job_and_writer(&dir.path().join("file.bin.nazzilpart"));
             let path = dir.path().join("file.bin");
             std::fs::write(&path, b"whole").unwrap();
             let cancel = || job.request_stop(StopReason::Cancel { delete_file: true });
@@ -548,7 +548,7 @@ mod tests {
         let p = prepare_destination(
             &dest(ConflictPolicy::Rename),
             "a.bin",
-            ".prismpart",
+            ".nazzilpart",
             Some(10),
             None,
         )
@@ -559,7 +559,7 @@ mod tests {
         let p2 = prepare_destination(
             &dest(ConflictPolicy::Rename),
             "a.bin",
-            ".prismpart",
+            ".nazzilpart",
             None,
             None,
         )
@@ -571,7 +571,7 @@ mod tests {
             prepare_destination(
                 &dest(ConflictPolicy::Fail),
                 "b.bin",
-                ".prismpart",
+                ".nazzilpart",
                 None,
                 None
             ),
@@ -580,7 +580,7 @@ mod tests {
         let o = prepare_destination(
             &dest(ConflictPolicy::Overwrite),
             "b.bin",
-            ".prismpart",
+            ".nazzilpart",
             None,
             None,
         )
@@ -594,7 +594,7 @@ mod tests {
         let r = prepare_destination(
             &dest(ConflictPolicy::Rename),
             "c.bin",
-            ".prismpart",
+            ".nazzilpart",
             None,
             None,
         )
@@ -608,7 +608,7 @@ mod tests {
         // Explicit file names are sanitized.
         let mut d = dest(ConflictPolicy::Rename);
         d.file_name = Some("x:y?.txt".into());
-        let s = prepare_destination(&d, "ignored", ".prismpart", None, None).unwrap();
+        let s = prepare_destination(&d, "ignored", ".nazzilpart", None, None).unwrap();
         assert_eq!(s.final_path, dir.path().join("x_y_.txt"));
     }
 

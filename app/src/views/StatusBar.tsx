@@ -1,3 +1,4 @@
+import { BROWSER_LINK } from "../lib/edition";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "../design/icons";
 import { openMenuAt } from "../components/MenuHost";
@@ -117,7 +118,7 @@ export function StatusBar() {
           {tr("{size} free", { size: <b>{formatBytes(free)}</b> })}
         </span>
       )}
-      {compact && (
+      {BROWSER_LINK && compact && (
         <button type="button" className={`sb sb--btn ${integrationOk ? "ok" : "warn"}`} onClick={() => useUi.getState().openSheet({ kind: "settings", section: "browser" })}>
           <Icon name={integrationOk ? "shield" : "warning"} size={12} strokeWidth={2} />
           {integrationOk ? t("Integration OK") : t("Integration !")}

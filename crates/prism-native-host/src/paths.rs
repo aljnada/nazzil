@@ -55,21 +55,21 @@ pub fn resolve_data_dir(
         return Some(PathBuf::from(dir));
     }
     match os {
-        "windows" => non_empty(appdata).map(|a| PathBuf::from(a).join("Prism")),
+        "windows" => non_empty(appdata).map(|a| PathBuf::from(a).join("Nazzil")),
         "macos" => non_empty(home).map(|h| {
             PathBuf::from(h)
                 .join("Library")
                 .join("Application Support")
-                .join("Prism")
+                .join("Nazzil")
         }),
         _ => {
             if let Some(x) = non_empty(xdg_data_home) {
                 // XDG requires an absolute path; ignore relative values.
                 if x.to_string_lossy().starts_with('/') {
-                    return Some(PathBuf::from(x).join("prism"));
+                    return Some(PathBuf::from(x).join("nazzil"));
                 }
             }
-            non_empty(home).map(|h| PathBuf::from(h).join(".local").join("share").join("prism"))
+            non_empty(home).map(|h| PathBuf::from(h).join(".local").join("share").join("nazzil"))
         }
     }
 }
@@ -246,19 +246,19 @@ mod tests {
         );
         assert_eq!(
             d,
-            Some(PathBuf::from("C:/Users/u/AppData/Roaming").join("Prism"))
+            Some(PathBuf::from("C:/Users/u/AppData/Roaming").join("Nazzil"))
         );
     }
 
     #[test]
     fn linux_xdg_and_default() {
         let d = resolve_data_dir("linux", None, None, os("/home/u"), os("/data"));
-        assert_eq!(d, Some(PathBuf::from("/data/prism")));
+        assert_eq!(d, Some(PathBuf::from("/data/nazzil")));
         // relative XDG_DATA_HOME is ignored per spec
         let d = resolve_data_dir("linux", None, None, os("/home/u"), os("rel"));
-        assert_eq!(d, Some(PathBuf::from("/home/u/.local/share/prism")));
+        assert_eq!(d, Some(PathBuf::from("/home/u/.local/share/nazzil")));
         let d = resolve_data_dir("linux", os(""), None, os("/home/u"), None);
-        assert_eq!(d, Some(PathBuf::from("/home/u/.local/share/prism")));
+        assert_eq!(d, Some(PathBuf::from("/home/u/.local/share/nazzil")));
     }
 
     #[test]
@@ -266,7 +266,7 @@ mod tests {
         let d = resolve_data_dir("macos", None, None, os("/Users/u"), None);
         assert_eq!(
             d,
-            Some(PathBuf::from("/Users/u/Library/Application Support/Prism"))
+            Some(PathBuf::from("/Users/u/Library/Application Support/Nazzil"))
         );
     }
 
