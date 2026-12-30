@@ -1,3 +1,14 @@
+# النسخة العربية · Arabic edition
+
+**مبني على برنامج [Prism](https://github.com/FortoGraphy/prism-download-manager) مفتوح المصدر من Jan Sechovec والمساهمين فيه، برخصة MIT.**
+
+**Based on [Prism](https://github.com/FortoGraphy/prism-download-manager) by its original authors, Jan Sechovec and Prism contributors, MIT License.** The licence is in [LICENSE](LICENSE).
+This is a separate edition, not made or supported by the original authors.
+
+What is different here: Arabic from the first start, clearer Arabic wording, one box to paste a link, a shorter toolbar, and no in-app updater. The text below is the original project's README.
+
+---
+
 <p align="center">
   <img src="assets/brand/png/app-icon-256.png" width="120" alt="Prism">
 </p>
