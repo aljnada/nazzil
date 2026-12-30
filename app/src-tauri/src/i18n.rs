@@ -415,7 +415,7 @@ const TEXTS: &[[&str; 20]] = &[
         "Prism — inactif",
         "Prism — inattivo",
         "Prism — diam",
-        "Prism — خامل",
+        "Prism — لا تنزيلات الآن",
         "Prism — boşta",
         "Prism — 空闲",
         "Prism — ничего не скачивается",

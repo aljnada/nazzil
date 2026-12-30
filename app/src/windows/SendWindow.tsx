@@ -593,7 +593,7 @@ function Devices({ status, devices, selected, onToggle }: { status: SendStatus |
 
       {adding && (
         <div className="sdevs__add">
-          <TextField value={address} onChange={setAddress} label={t("Address")} placeholder="192.168.1.20" mono autoFocus onEnter={() => void add()} invalid={!!error} />
+          <TextField value={address} onChange={setAddress} label={t("Add by address")} placeholder="192.168.1.20" mono autoFocus onEnter={() => void add()} invalid={!!error} />
           <button type="button" className="btn btn--sm" disabled={busy || !address.trim()} onClick={() => void add()}>
             {busy ? <Icon name="retry" size={13} className="anim-spin" /> : t("Add")}
           </button>

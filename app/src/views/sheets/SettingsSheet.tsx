@@ -592,7 +592,7 @@ function SectionBody({ id, s }: { id: string; s: Settings }) {
           </Row>
           {(s.proxy.mode === "http" || s.proxy.mode === "socks5") && (
             <>
-              <Row title={t("Address")}>
+              <Row title={t("Proxy address")}>
                 <TextField value={s.proxy.address} onCommit={(v) => save({ proxy: { address: v } })} label={t("Proxy address")} mono placeholder="127.0.0.1:8080" />
               </Row>
               <Row title={t("User name")}>
