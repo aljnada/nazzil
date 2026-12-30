@@ -405,6 +405,8 @@ html[data-window="main"][data-maximized] { --win-radius: 0px; }
 [dir="rtl"] .switch[aria-checked="true"]::after { transform: translateX(-14px); }
 /* Addresses, paths and file names keep their own direction inside the mirrored layout. */
 [dir="rtl"] :is(input, textarea, .t-mono, .ellipsis, .fname-static) { unicode-bidi: plaintext; }
+/* A placeholder doesn't take it from its field: "https://…" came out reversed. */
+[dir="rtl"] :is(input, textarea)::placeholder { unicode-bidi: plaintext; }
 /* Sizes, speeds and times ("4.7 GB / 6.2 GB") read left to right; so do file names, cut at their end. */
 [dir="rtl"] :is(.num, .tnum, .prog__top > span, .kv__v) { unicode-bidi: plaintext; }
 [dir="rtl"] :is(.name__t, .name__m) { direction: ltr; text-align: right; }
