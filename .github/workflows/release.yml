@@ -68,9 +68,6 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          # Signs the in-app update bundles (.sig files next to them).
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         shell: bash
         run: |
           # Unset secrets that are not configured: an empty APPLE_CERTIFICATE would make the
@@ -79,17 +76,9 @@ jobs:
           for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
             [ -n "${!v}" ] || unset "$v"
           done
-          # Signed in-app update bundles only for official releases (needs the signing key).
-          npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config '{"bundle":{"createUpdaterArtifacts":true}}'
-      - name: Name the macOS update bundle per architecture
-        if: runner.os == 'macOS'
-        run: |
-          set -euo pipefail
-          M=target/${{ matrix.target }}/release/bundle/macos
-          V=$(node -p "require('./app/src-tauri/tauri.conf.json').version")
-          A=$([ "${{ matrix.target }}" = aarch64-apple-darwin ] && echo aarch64 || echo x64)
-          mv "$M/Prism.app.tar.gz" "$M/Prism_${V}_${A}.app.tar.gz"
-          mv "$M/Prism.app.tar.gz.sig" "$M/Prism_${V}_${A}.app.tar.gz.sig"
+          # No in-app update bundles: this edition has no updater (see updates.rs), and making them
+          # fails without a signing key.
+          npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
       - name: DMG with the browser extension next to the app (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -120,8 +109,6 @@ jobs:
             target/${{ matrix.target }}/release/bundle/**/*.rpm
             target/${{ matrix.target }}/release/bundle/**/*.AppImage
             target/${{ matrix.target }}/release/bundle/**/*.dmg
-            target/${{ matrix.target }}/release/bundle/**/*.app.tar.gz
-            target/${{ matrix.target }}/release/bundle/**/*.sig
             packaging/out/*.zip
           if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -135,11 +122,6 @@ jobs:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    env:
-      # Where the in-app updater downloads its bundles from. Publishing there needs the
-      # UPDATES_TOKEN secret (a fine-grained token with Contents: read and write on that
-      # repository only); without it, latest.json points at this release's own files.
-      UPDATES_REPO: FortoGraphy/prism-updates
     permissions:
       contents: write
       # Build provenance: a Sigstore certificate for the signature, then storing the attestation.
@@ -154,43 +136,20 @@ jobs:
         with:
           path: artifacts
       - name: Collect installers and checksums
-        env:
-          UPDATES_TOKEN: ${{ secrets.UPDATES_TOKEN }}
         run: |
           mkdir -p out
           find artifacts -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.deb' \
-            -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.zip' -o -name '*.app.tar.gz' \) -exec cp {} out/ \;
-          # Manifest for the in-app updater (signatures come from the .sig files).
-          if [ -n "$UPDATES_TOKEN" ]; then
-            export UPDATE_BASE_URL="https://github.com/${UPDATES_REPO}/releases/download/${GITHUB_REF_NAME}/"
-          else
-            echo "::warning::No UPDATES_TOKEN secret: latest.json points at this release's own files."
-          fi
-          python3 scripts/make-latest-json.py artifacts "${GITHUB_REF_NAME}" docs/RELEASE_NOTES.md > latest.json
+            -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.zip' \) -exec cp {} out/ \;
           # The release page: only this version's notes, not every earlier one above the files.
           python3 scripts/release-body.py docs/RELEASE_NOTES.md "${GITHUB_REF_NAME}" > release-body.md
-          cat latest.json
-          cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt && mv ../latest.json .
+          cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       # Unsigned binaries can still be traced to this workflow and commit:
-      # gh attestation verify <file> -R FortoGraphy/prism-download-manager
+      # gh attestation verify <file> -R <this repository>
       # Done before the release exists, so no file is ever published without it.
       - name: Attest build provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: out/*
-      # Before this release (and its latest.json) goes live, so the updater never meets a missing file.
-      - name: Publish the update bundles
-        env:
-          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
-        run: |
-          [ -n "$GH_TOKEN" ] || exit 0
-          files=$(jq -r '.platforms[].url | sub(".*/"; "out/")' out/latest.json)
-          gh release view "$GITHUB_REF_NAME" --repo "$UPDATES_REPO" > /dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --repo "$UPDATES_REPO" --target main --title "$GITHUB_REF_NAME" --notes ""
-          gh release upload "$GITHUB_REF_NAME" $files --repo "$UPDATES_REPO" --clobber
-          for url in $(jq -r '.platforms[].url' out/latest.json); do
-            curl -fsSIL -o /dev/null "$url" || { echo "::error::$url doesn't answer"; exit 1; }
-          done
       - name: Create release
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:

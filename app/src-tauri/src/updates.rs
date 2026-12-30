@@ -70,10 +70,14 @@ fn install_error(e: &str) -> String {
     format!("Install failed: {e}")
 }
 
+/// Off in this edition: the only feed it knew was the original project's, whose installers would
+/// replace this app. To turn it on: an own feed in `UPDATE_ENDPOINT` and tauri.conf.json, an own
+/// signing key there, and `UPDATES_ENABLED` here and in app/src/lib/edition.ts.
+const UPDATES_ENABLED: bool = false;
+
 /// Where the updater looks for `latest.json` (tauri.conf.json); its host decides whether the
 /// bypass list applies.
-const UPDATE_ENDPOINT: &str =
-    "https://github.com/FortoGraphy/prism-download-manager/releases/latest/download/latest.json";
+const UPDATE_ENDPOINT: &str = "https://updates.invalid/latest.json";
 
 /// The updater, through the proxy set in Settings › Proxy (#381). Without one it keeps its
 /// own behaviour: the system proxy.
@@ -93,7 +97,7 @@ fn updater(app: &AppHandle) -> Result<tauri_plugin_updater::Updater, String> {
 #[tauri::command]
 pub async fn check_update(app: AppHandle) -> CmdResult<Option<UpdateInfo>> {
     // The Store installs updates itself: never offer a download from GitHub there.
-    if crate::packaged::is_packaged() {
+    if !UPDATES_ENABLED || crate::packaged::is_packaged() {
         return Ok(None);
     }
     let update = updater(&app)?.check().await.map_err(|e| {
@@ -110,7 +114,7 @@ pub async fn check_update(app: AppHandle) -> CmdResult<Option<UpdateInfo>> {
 
 #[tauri::command]
 pub async fn install_update(app: AppHandle) -> CmdResult<()> {
-    if !can_self_update() {
+    if !UPDATES_ENABLED || !can_self_update() {
         return Err("This installation is updated by your package manager or by hand.".into());
     }
     // macOS runs an app opened right from Downloads from a read-only copy (App Translocation):
